@@ -1,4 +1,5 @@
-﻿using CarRental.Views.Shared;
+﻿using CarRental.Views.Admin;
+using CarRental.Views.Shared;
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -30,7 +31,7 @@ namespace CarRental
         private void btnMechanicService_Click(object sender, EventArgs e)
         {
             HighlightButton(btnMechanicService);
-            MessageBox.Show("Mechanic Service - Form not yet created", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            LoadForm(new AdminMechanicServiceForm());
         }
 
         private void btnUserManagement_Click(object sender, EventArgs e)
@@ -48,20 +49,26 @@ namespace CarRental
         private void btnServiceApproval_Click(object sender, EventArgs e)
         {
             HighlightButton(btnServiceApproval);
-            // ── CHANGED: Load the real ServiceApprovalForm ──
             LoadForm(new ServiceApprovalForm());
         }
 
+        // ── NEW ──
+        private void btnCreateServiceApproval_Click(object sender, EventArgs e)
+        {
+            HighlightButton(btnCreateServiceApproval);
+            LoadForm(new CreateServiceApprovalForm());
+        }   
+
         private void btnRentalPrice_Click(object sender, EventArgs e)
         {
-            RentalPriceForm form = new RentalPriceForm();
-            form.ShowDialog();
+            HighlightButton(btnRentalPrice);
+            LoadForm(new RentalPriceForm());
         }
 
         private void btnReports_Click(object sender, EventArgs e)
         {
             HighlightButton(btnReports);
-            MessageBox.Show("Reports - Form not yet created", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            LoadForm(new AdminReportsForm());
         }
 
         private void btnTNC_Click(object sender, EventArgs e)
@@ -123,7 +130,8 @@ namespace CarRental
 
             chk.CheckedChanged += (s, ev) => btnAgree.Enabled = chk.Checked;
             btnAgree.Click += (s, ev) =>
-                MessageBox.Show("Thank you for agreeing to our Terms and Conditions!", "Confirmed", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Thank you for agreeing to our Terms and Conditions!",
+                    "Confirmed", MessageBoxButtons.OK, MessageBoxIcon.Information);
             btnDecline.Click += (s, ev) =>
             {
                 if (MessageBox.Show("Are you sure you want to decline the Terms and Conditions?",
@@ -179,7 +187,7 @@ SECTION 1: ELIGIBILITY REQUIREMENTS
         private void btnPayments_Click(object sender, EventArgs e)
         {
             HighlightButton(btnPayments);
-            MessageBox.Show("Payments - Form not yet created", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            LoadForm(new SuperAdminPaymentsForm());
         }
 
         private void btnLogout_Click(object sender, EventArgs e)

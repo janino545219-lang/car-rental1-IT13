@@ -115,7 +115,7 @@
             panelMain.Location = new Point(0, 60);
             panelMain.Name = "panelMain";
             panelMain.Padding = new Padding(20);
-            panelMain.Size = new Size(900, 640);
+            panelMain.Size = new Size(900, 660);
             panelMain.TabIndex = 1;
             // 
             // lblCarInfo
@@ -129,7 +129,7 @@
             lblCarInfo.TabIndex = 20;
             lblCarInfo.Text = "Select a car to see details...";
             // 
-            // groupBoxServices
+            // groupBoxServices — fixed height, scroll panel added in code-behind
             // 
             groupBoxServices.Controls.Add(chkExtraDriver);
             groupBoxServices.Controls.Add(chkExtendedMileage);
@@ -139,7 +139,7 @@
             groupBoxServices.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             groupBoxServices.Location = new Point(23, 310);
             groupBoxServices.Name = "groupBoxServices";
-            groupBoxServices.Size = new Size(420, 180);
+            groupBoxServices.Size = new Size(420, 200);   // ← fixed height
             groupBoxServices.TabIndex = 15;
             groupBoxServices.TabStop = false;
             groupBoxServices.Text = "Additional Services";
@@ -148,7 +148,7 @@
             // 
             chkExtraDriver.AutoSize = true;
             chkExtraDriver.Font = new Font("Segoe UI", 10F);
-            chkExtraDriver.Location = new Point(20, 145);
+            chkExtraDriver.Location = new Point(10, 117);  // repositioned for scroll panel
             chkExtraDriver.Name = "chkExtraDriver";
             chkExtraDriver.Size = new Size(172, 23);
             chkExtraDriver.TabIndex = 4;
@@ -159,7 +159,7 @@
             // 
             chkExtendedMileage.AutoSize = true;
             chkExtendedMileage.Font = new Font("Segoe UI", 10F);
-            chkExtendedMileage.Location = new Point(20, 115);
+            chkExtendedMileage.Location = new Point(10, 89);
             chkExtendedMileage.Name = "chkExtendedMileage";
             chkExtendedMileage.Size = new Size(209, 23);
             chkExtendedMileage.TabIndex = 3;
@@ -170,7 +170,7 @@
             // 
             chkWifiHotspot.AutoSize = true;
             chkWifiHotspot.Font = new Font("Segoe UI", 10F);
-            chkWifiHotspot.Location = new Point(20, 85);
+            chkWifiHotspot.Location = new Point(10, 61);
             chkWifiHotspot.Name = "chkWifiHotspot";
             chkWifiHotspot.Size = new Size(173, 23);
             chkWifiHotspot.TabIndex = 2;
@@ -181,7 +181,7 @@
             // 
             chkRoadsideAssistance.AutoSize = true;
             chkRoadsideAssistance.Font = new Font("Segoe UI", 10F);
-            chkRoadsideAssistance.Location = new Point(20, 55);
+            chkRoadsideAssistance.Location = new Point(10, 33);
             chkRoadsideAssistance.Name = "chkRoadsideAssistance";
             chkRoadsideAssistance.Size = new Size(223, 23);
             chkRoadsideAssistance.TabIndex = 1;
@@ -192,14 +192,14 @@
             // 
             chkAdditionalInsurance.AutoSize = true;
             chkAdditionalInsurance.Font = new Font("Segoe UI", 10F);
-            chkAdditionalInsurance.Location = new Point(20, 25);
+            chkAdditionalInsurance.Location = new Point(10, 5);
             chkAdditionalInsurance.Name = "chkAdditionalInsurance";
             chkAdditionalInsurance.Size = new Size(226, 23);
             chkAdditionalInsurance.TabIndex = 0;
             chkAdditionalInsurance.Text = "Additional Insurance (+$20/day)";
             chkAdditionalInsurance.UseVisualStyleBackColor = true;
             // 
-            // groupBoxPricing
+            // groupBoxPricing — aligned with groupBoxServices top, same height
             // 
             groupBoxPricing.Controls.Add(lblTotalAmount);
             groupBoxPricing.Controls.Add(lblTotalCost);
@@ -210,7 +210,7 @@
             groupBoxPricing.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             groupBoxPricing.Location = new Point(457, 310);
             groupBoxPricing.Name = "groupBoxPricing";
-            groupBoxPricing.Size = new Size(420, 180);
+            groupBoxPricing.Size = new Size(420, 200);     // ← same height as services
             groupBoxPricing.TabIndex = 16;
             groupBoxPricing.TabStop = false;
             groupBoxPricing.Text = "Pricing Summary";
@@ -219,7 +219,7 @@
             // 
             lblTotalAmount.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
             lblTotalAmount.ForeColor = Color.FromArgb(39, 174, 96);
-            lblTotalAmount.Location = new Point(200, 125);
+            lblTotalAmount.Location = new Point(200, 145);
             lblTotalAmount.Name = "lblTotalAmount";
             lblTotalAmount.Size = new Size(200, 30);
             lblTotalAmount.TabIndex = 5;
@@ -230,7 +230,7 @@
             // 
             lblTotalCost.AutoSize = true;
             lblTotalCost.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            lblTotalCost.Location = new Point(20, 130);
+            lblTotalCost.Location = new Point(20, 150);
             lblTotalCost.Name = "lblTotalCost";
             lblTotalCost.Size = new Size(89, 21);
             lblTotalCost.TabIndex = 4;
@@ -239,7 +239,7 @@
             // lblServiceCostAmount
             // 
             lblServiceCostAmount.Font = new Font("Segoe UI", 11F);
-            lblServiceCostAmount.Location = new Point(200, 80);
+            lblServiceCostAmount.Location = new Point(200, 90);
             lblServiceCostAmount.Name = "lblServiceCostAmount";
             lblServiceCostAmount.Size = new Size(200, 23);
             lblServiceCostAmount.TabIndex = 3;
@@ -250,7 +250,7 @@
             // 
             lblServiceCost.AutoSize = true;
             lblServiceCost.Font = new Font("Segoe UI", 10F);
-            lblServiceCost.Location = new Point(20, 80);
+            lblServiceCost.Location = new Point(20, 90);
             lblServiceCost.Name = "lblServiceCost";
             lblServiceCost.Size = new Size(158, 19);
             lblServiceCost.TabIndex = 2;
@@ -259,7 +259,7 @@
             // lblDailyRateAmount
             // 
             lblDailyRateAmount.Font = new Font("Segoe UI", 11F);
-            lblDailyRateAmount.Location = new Point(200, 40);
+            lblDailyRateAmount.Location = new Point(200, 50);
             lblDailyRateAmount.Name = "lblDailyRateAmount";
             lblDailyRateAmount.Size = new Size(200, 23);
             lblDailyRateAmount.TabIndex = 1;
@@ -270,20 +270,20 @@
             // 
             lblDailyRate.AutoSize = true;
             lblDailyRate.Font = new Font("Segoe UI", 10F);
-            lblDailyRate.Location = new Point(20, 40);
+            lblDailyRate.Location = new Point(20, 50);
             lblDailyRate.Name = "lblDailyRate";
             lblDailyRate.Size = new Size(159, 19);
             lblDailyRate.TabIndex = 0;
             lblDailyRate.Text = "Daily Rate x Rental Days:";
             // 
-            // btnCalculate
+            // btnCalculate — moved down to Y=530, always below both groupboxes
             // 
             btnCalculate.BackColor = Color.FromArgb(52, 152, 219);
             btnCalculate.FlatAppearance.BorderSize = 0;
             btnCalculate.FlatStyle = FlatStyle.Flat;
             btnCalculate.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             btnCalculate.ForeColor = Color.White;
-            btnCalculate.Location = new Point(23, 510);
+            btnCalculate.Location = new Point(23, 530);
             btnCalculate.Name = "btnCalculate";
             btnCalculate.Size = new Size(130, 45);
             btnCalculate.TabIndex = 17;
@@ -298,7 +298,7 @@
             btnSaveRental.FlatStyle = FlatStyle.Flat;
             btnSaveRental.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             btnSaveRental.ForeColor = Color.White;
-            btnSaveRental.Location = new Point(159, 510);
+            btnSaveRental.Location = new Point(159, 530);
             btnSaveRental.Name = "btnSaveRental";
             btnSaveRental.Size = new Size(150, 45);
             btnSaveRental.TabIndex = 18;
@@ -313,7 +313,7 @@
             btnClear.FlatStyle = FlatStyle.Flat;
             btnClear.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             btnClear.ForeColor = Color.White;
-            btnClear.Location = new Point(315, 510);
+            btnClear.Location = new Point(315, 530);
             btnClear.Name = "btnClear";
             btnClear.Size = new Size(120, 45);
             btnClear.TabIndex = 19;
@@ -428,7 +428,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(900, 700);
+            ClientSize = new Size(900, 720);              // ← taller to fit buttons
             Controls.Add(panelMain);
             Controls.Add(panelTop);
             FormBorderStyle = FormBorderStyle.None;

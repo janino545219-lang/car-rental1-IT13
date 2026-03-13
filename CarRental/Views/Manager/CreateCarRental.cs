@@ -11,7 +11,6 @@ namespace CarRental
     {
         private string connectionString = @"Data Source=localhost\SQLEXPRESS;Initial Catalog=CARRENTALDB;Integrated Security=True;Encrypt=True;Trust Server Certificate=True;";
 
-        // Service costs per day
         private const decimal INSURANCE_COST = 20m;
         private const decimal ROADSIDE_COST = 12m;
         private const decimal WIFI_COST = 8m;
@@ -20,6 +19,13 @@ namespace CarRental
 
         private decimal selectedCarDailyRate = 0m;
         private int selectedCarID = 0;
+
+        // Scroll panel inside groupBoxServices
+        private Panel pnlServicesScroll;
+
+        // Holds dynamically loaded approved custom services
+        private List<(CheckBox cb, decimal rate, int serviceID)> _customServices
+            = new List<(CheckBox, decimal, int)>();
 
         public CreateCarRentalForm()
         {
@@ -33,9 +39,103 @@ namespace CarRental
             dtpStartDate.Value = DateTime.Today;
             dtpEndDate.Value = DateTime.Today.AddDays(1);
 
+            SetupScrollableServicesPanel();
             LoadAvailableCars();
             LoadCustomers();
             CalculateRentalDays();
+            LoadCustomServices();
+        }
+
+        // ── Sets up a scrollable panel inside groupBoxServices ──
+        private void SetupScrollableServicesPanel()
+        {
+            // Fix groupbox to a consistent size — never grows
+            groupBoxServices.Size = new Size(420, 200);
+
+            // Move the fixed checkboxes into a scroll panel
+            pnlServicesScroll = new Panel
+            {
+                Location = new Point(5, 20),
+                Size = new Size(405, 170),
+                AutoScroll = true,
+                BorderStyle = BorderStyle.None
+            };
+
+            // Remove fixed checkboxes from groupbox
+            groupBoxServices.Controls.Remove(chkAdditionalInsurance);
+            groupBoxServices.Controls.Remove(chkRoadsideAssistance);
+            groupBoxServices.Controls.Remove(chkWifiHotspot);
+            groupBoxServices.Controls.Remove(chkExtendedMileage);
+            groupBoxServices.Controls.Remove(chkExtraDriver);
+
+            // Re-position them inside the scroll panel
+            chkAdditionalInsurance.Location = new Point(10, 5);
+            chkRoadsideAssistance.Location = new Point(10, 33);
+            chkWifiHotspot.Location = new Point(10, 61);
+            chkExtendedMileage.Location = new Point(10, 89);
+            chkExtraDriver.Location = new Point(10, 117);
+
+            pnlServicesScroll.Controls.Add(chkAdditionalInsurance);
+            pnlServicesScroll.Controls.Add(chkRoadsideAssistance);
+            pnlServicesScroll.Controls.Add(chkWifiHotspot);
+            pnlServicesScroll.Controls.Add(chkExtendedMileage);
+            pnlServicesScroll.Controls.Add(chkExtraDriver);
+
+            groupBoxServices.Controls.Add(pnlServicesScroll);
+        }
+
+        // ── Loads approved custom services as extra checkboxes in the scroll panel ──
+        private void LoadCustomServices()
+        {
+            // Remove previously added dynamic checkboxes
+            foreach (var (cb, _, _) in _customServices)
+                pnlServicesScroll.Controls.Remove(cb);
+            _customServices.Clear();
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    string query = @"
+                        SELECT ServiceID, ServiceName, RatePerDay
+                        FROM CustomServices
+                        WHERE Status = 'Approved'
+                        ORDER BY ServiceName";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        // Start below the last fixed checkbox (chkExtraDriver at Y=117)
+                        int yPos = 117 + 28;
+
+                        while (reader.Read())
+                        {
+                            decimal rate = Convert.ToDecimal(reader["RatePerDay"]);
+                            int svcID = Convert.ToInt32(reader["ServiceID"]);
+                            string name = reader["ServiceName"].ToString();
+
+                            CheckBox cb = new CheckBox
+                            {
+                                Text = $"{name} (+${rate:N2}/day)",
+                                Font = chkExtraDriver.Font,
+                                Location = new Point(10, yPos),
+                                AutoSize = true,
+                                Tag = svcID
+                            };
+
+                            pnlServicesScroll.Controls.Add(cb);
+                            _customServices.Add((cb, rate, svcID));
+                            yPos += 28;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error loading custom services: " + ex.Message,
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void LoadAvailableCars()
@@ -45,10 +145,10 @@ namespace CarRental
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
-                    string query = @"SELECT CarID, PlateNumber, CarMaker, CarModel, CarYear, 
-                                   FuelType, Seats, Transmission, DailyRentalPrice, Status 
-                                   FROM Cars 
-                                   WHERE IsArchived = 0 
+                    string query = @"SELECT CarID, PlateNumber, CarMaker, CarModel, CarYear,
+                                   FuelType, Seats, Transmission, DailyRentalPrice, Status
+                                   FROM Cars
+                                   WHERE IsArchived = 0
                                    AND Status = 'Available'
                                    ORDER BY PlateNumber";
 
@@ -64,11 +164,9 @@ namespace CarRental
                 }
 
                 if (cmbPlateNumber.Items.Count == 0)
-                {
                     MessageBox.Show(
                         "No available cars found.\nAll cars are currently rented, under maintenance, or archived.",
                         "No Available Cars", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
             }
             catch (Exception ex)
             {
@@ -84,9 +182,9 @@ namespace CarRental
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
-                    string query = @"SELECT CustomerID, FirstName, LastName, 
-                                   (FirstName + ' ' + LastName) AS FullName 
-                                   FROM Customers 
+                    string query = @"SELECT CustomerID, FirstName, LastName,
+                                   (FirstName + ' ' + LastName) AS FullName
+                                   FROM Customers
                                    WHERE IsActive = 1
                                    ORDER BY FirstName, LastName";
 
@@ -102,10 +200,8 @@ namespace CarRental
                 }
 
                 if (cmbCustomer.Items.Count == 0)
-                {
                     MessageBox.Show("No customers found. Please add customers first.",
                         "No Customers", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
             }
             catch (Exception ex)
             {
@@ -130,7 +226,7 @@ namespace CarRental
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
-                    string query = @"SELECT CarMaker, CarModel, CarYear, FuelType, 
+                    string query = @"SELECT CarMaker, CarModel, CarYear, FuelType,
                                    Seats, Transmission, DailyRentalPrice, Status
                                    FROM Cars WHERE CarID = @CarID";
 
@@ -216,8 +312,6 @@ namespace CarRental
 
             decimal baseRentalCost = selectedCarDailyRate * rentalDays;
 
-            // ── CHANGED: Services are now PENDING approval, so we show them
-            //    as "pending" in the breakdown but do NOT add them to total yet.
             decimal pendingServicesCost = 0m;
             if (chkAdditionalInsurance.Checked) pendingServicesCost += INSURANCE_COST * rentalDays;
             if (chkRoadsideAssistance.Checked) pendingServicesCost += ROADSIDE_COST * rentalDays;
@@ -225,16 +319,16 @@ namespace CarRental
             if (chkExtendedMileage.Checked) pendingServicesCost += MILEAGE_COST * rentalDays;
             if (chkExtraDriver.Checked) pendingServicesCost += DRIVER_COST * rentalDays;
 
-            // Total for now = base only (services added after admin approval)
+            // Custom approved services
+            foreach (var (cb, rate, _) in _customServices)
+                if (cb.Checked) pendingServicesCost += rate * rentalDays;
+
             decimal totalCost = baseRentalCost;
 
             lblDailyRateAmount.Text = $"${selectedCarDailyRate:N2} x {rentalDays} days = ${baseRentalCost:N2}";
-
-            // Show pending services cost with a note
             lblServiceCostAmount.Text = pendingServicesCost > 0
                 ? $"${pendingServicesCost:N2} (Pending Admin Approval)"
                 : "$0.00";
-
             lblTotalAmount.Text = $"${totalCost:N2}";
         }
 
@@ -242,7 +336,6 @@ namespace CarRental
         {
             if (!ValidateFields()) return;
 
-            // Final safety check — re-verify car is still Available
             try
             {
                 using (SqlConnection conn = new SqlConnection(connectionString))
@@ -276,19 +369,20 @@ namespace CarRental
             try
             {
                 int rentalDays = int.Parse(txtRentalDays.Text);
-
-                // Base cost only — services are pending
                 decimal baseRentalCost = selectedCarDailyRate * rentalDays;
-                decimal totalCost = baseRentalCost; // Services NOT included yet
+                decimal totalCost = baseRentalCost;
                 int newRentalID = 0;
 
-                // Build list of selected services for ServiceApprovals insert
                 var selectedServices = new List<(string Name, decimal DailyRate)>();
                 if (chkAdditionalInsurance.Checked) selectedServices.Add(("Additional Insurance", INSURANCE_COST));
                 if (chkRoadsideAssistance.Checked) selectedServices.Add(("Roadside Assistance", ROADSIDE_COST));
                 if (chkWifiHotspot.Checked) selectedServices.Add(("WiFi Hotspot", WIFI_COST));
                 if (chkExtendedMileage.Checked) selectedServices.Add(("Extended Mileage", MILEAGE_COST));
                 if (chkExtraDriver.Checked) selectedServices.Add(("Extra Driver", DRIVER_COST));
+
+                foreach (var (cb, rate, _) in _customServices)
+                    if (cb.Checked)
+                        selectedServices.Add((cb.Text.Split('(')[0].Trim(), rate));
 
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
@@ -297,19 +391,19 @@ namespace CarRental
                     {
                         try
                         {
-                            // ── 1. Insert Rental (AdditionalServicesCost = 0 until approved) ──
+                            // 1. Insert Rental
                             string insertRental = @"
-                                INSERT INTO Rentals 
-                                (CarID, CustomerID, PlateNumber, CustomerFullName, 
-                                 StartDate, EndDate, RentalDays, 
-                                 AdditionalInsurance, RoadsideAssistance, WifiHotspot, 
-                                 ExtendedMileage, ExtraDriver, 
-                                 DailyRate, AdditionalServicesCost, TotalCost, RentalStatus) 
-                                VALUES 
-                                (@CarID, @CustomerID, @PlateNumber, @CustomerFullName, 
-                                 @StartDate, @EndDate, @RentalDays, 
-                                 @AdditionalInsurance, @RoadsideAssistance, @WifiHotspot, 
-                                 @ExtendedMileage, @ExtraDriver, 
+                                INSERT INTO Rentals
+                                (CarID, CustomerID, PlateNumber, CustomerFullName,
+                                 StartDate, EndDate, RentalDays,
+                                 AdditionalInsurance, RoadsideAssistance, WifiHotspot,
+                                 ExtendedMileage, ExtraDriver,
+                                 DailyRate, AdditionalServicesCost, TotalCost, RentalStatus)
+                                VALUES
+                                (@CarID, @CustomerID, @PlateNumber, @CustomerFullName,
+                                 @StartDate, @EndDate, @RentalDays,
+                                 @AdditionalInsurance, @RoadsideAssistance, @WifiHotspot,
+                                 @ExtendedMileage, @ExtraDriver,
                                  @DailyRate, 0, @TotalCost, 'Active');
                                 SELECT CAST(SCOPE_IDENTITY() AS INT)";
 
@@ -332,19 +426,20 @@ namespace CarRental
                                 newRentalID = (int)cmd.ExecuteScalar();
                             }
 
-                            // ── 2. Update car status to Rented ──
+                            // 2. Update car to Rented
                             using (SqlCommand updateCmd = new SqlCommand(
-                                "UPDATE Cars SET Status = 'Rented' WHERE CarID = @CarID", conn, transaction))
+                                "UPDATE Cars SET Status = 'Rented' WHERE CarID = @CarID",
+                                conn, transaction))
                             {
                                 updateCmd.Parameters.AddWithValue("@CarID", selectedCarID);
                                 updateCmd.ExecuteNonQuery();
                             }
 
-                            // ── 3. Insert each selected service into ServiceApprovals as Pending ──
+                            // 3. Insert each service into ServiceApprovals as Pending
                             if (selectedServices.Count > 0)
                             {
                                 string insertService = @"
-                                    INSERT INTO ServiceApprovals 
+                                    INSERT INTO ServiceApprovals
                                     (RentalID, ServiceName, DailyRate, RentalDays, TotalServiceCost, Status)
                                     VALUES (@RentalID, @ServiceName, @DailyRate, @RentalDays, @TotalServiceCost, 'Pending')";
 
@@ -372,7 +467,6 @@ namespace CarRental
                     }
                 }
 
-                // Build service summary message
                 string serviceNote = selectedServices.Count > 0
                     ? $"\n\n⚠ {selectedServices.Count} additional service(s) sent for Admin Approval:\n" +
                       string.Join("\n", selectedServices.ConvertAll(s => $"  • {s.Name} (+${s.DailyRate:N2}/day)")) +
@@ -386,8 +480,7 @@ namespace CarRental
                     $"Car: {cmbPlateNumber.Text}\n" +
                     $"Period: {rentalDays} days ({dtpStartDate.Value:dd/MM/yyyy} - {dtpEndDate.Value:dd/MM/yyyy})\n" +
                     $"Base Cost: ${totalCost:N2}" +
-                    $"{serviceNote}\n\n" +
-                    $"Proceeding to Payment...",
+                    $"{serviceNote}\n\nProceeding to Payment...",
                     "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 NavigateToPayment(newRentalID, totalCost, cmbCustomer.Text, cmbPlateNumber.Text);
@@ -399,14 +492,16 @@ namespace CarRental
             }
         }
 
-        private void NavigateToPayment(int rentalID, decimal totalAmount, string customerName, string plateNumber)
+        private void NavigateToPayment(int rentalID, decimal totalAmount,
+            string customerName, string plateNumber)
         {
             try
             {
                 if (this.Parent != null && this.Parent is Panel parentPanel)
                 {
                     parentPanel.Controls.Clear();
-                    PaymentListForm paymentForm = new PaymentListForm(rentalID, totalAmount, customerName, plateNumber);
+                    PaymentListForm paymentForm = new PaymentListForm(
+                        rentalID, totalAmount, customerName, plateNumber);
                     paymentForm.TopLevel = false;
                     paymentForm.FormBorderStyle = FormBorderStyle.None;
                     paymentForm.Dock = DockStyle.Fill;
@@ -434,7 +529,6 @@ namespace CarRental
                 cmbPlateNumber.Focus();
                 return false;
             }
-
             if (cmbCustomer.SelectedIndex == -1)
             {
                 MessageBox.Show("Please select a customer.", "Validation Error",
@@ -442,7 +536,6 @@ namespace CarRental
                 cmbCustomer.Focus();
                 return false;
             }
-
             if (int.Parse(txtRentalDays.Text) <= 0)
             {
                 MessageBox.Show("Rental period must be at least 1 day.", "Validation Error",
@@ -450,7 +543,6 @@ namespace CarRental
                 dtpEndDate.Focus();
                 return false;
             }
-
             if (dtpStartDate.Value.Date < DateTime.Today)
             {
                 MessageBox.Show("Start date cannot be in the past.", "Validation Error",
@@ -458,7 +550,6 @@ namespace CarRental
                 dtpStartDate.Focus();
                 return false;
             }
-
             return true;
         }
 
@@ -482,6 +573,9 @@ namespace CarRental
             chkWifiHotspot.Checked = false;
             chkExtendedMileage.Checked = false;
             chkExtraDriver.Checked = false;
+
+            foreach (var (cb, _, _) in _customServices)
+                cb.Checked = false;
 
             lblDailyRateAmount.Text = "$0.00";
             lblServiceCostAmount.Text = "$0.00";
